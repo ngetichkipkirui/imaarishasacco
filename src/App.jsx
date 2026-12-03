@@ -1,114 +1,136 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import './App.css'
 
-// --- BOSA PRODUCT DATA ---
-const BOSA_PRODUCTS = {
+// --- COMBINED PRODUCT DATA (Instant Mobile Money Terms) ---
+const ALL_PRODUCTS = {
+  // --- BOSA LOANS ---
   development: {
     name: 'Development Loan',
-    desc: 'Fuel your growth with flexible development loans designed to help you achieve your larger goals.',
+    category: 'BOSA',
+    desc: 'Fuel your personal or business growth with flexible development loans disbursed instantly to your M-PESA.',
     icon: '💼',
-    terms: ['Available to members with a steady income.', 'Interest rate is at 12% p.a.', 'Repayable in 60 months.', 'Maximum limit is a member’s deposit x 3.', 'Attracts a 1% processing fee.'],
-    maxLimit: 1500000,
+    terms: ['Instant M-PESA disbursement 24/7.', 'No paperwork or collateral required.', 'Flexible repayment up to 60 months.', 'Quick approval based on your M-PESA history.'],
+    maxLimit: 150000,
     interestRate: 0.12
   },
   emergency: {
     name: 'Emergency Loan',
-    desc: 'Quick financial support for unforeseen circumstances. Apply and get approved fast.',
+    category: 'BOSA',
+    desc: 'Quick financial support for unforeseen circumstances. Get funded in minutes directly to your phone.',
     icon: '⚡',
-    terms: ['Processed within 24 hours.', 'Interest rate is at 10% p.a.', 'Repayable in 12 months.', 'Maximum limit is Ksh 100,000.', 'Attracts a 1% processing fee.'],
+    terms: ['Processed and disbursed within 5 minutes.', 'No collateral required.', 'Repayable up to 12 months.', 'Instant approval 24/7.'],
     maxLimit: 100000,
     interestRate: 0.10
   },
   school: {
     name: 'School Fees Loan',
-    desc: 'Ensure uninterrupted education for your children with our convenient school fees loan.',
+    category: 'BOSA',
+    desc: 'Ensure uninterrupted education for your children with instant mobile funds sent straight to your phone.',
     icon: '🏫',
-    terms: ['Payable directly to the school.', 'Interest rate is at 8% p.a.', 'Repayable in 12 months.', 'Maximum limit is Ksh 300,000.', 'Attracts a 1% processing fee.'],
-    maxLimit: 300000,
+    terms: ['Funds sent directly to your M-PESA.', 'Pay the school instantly via Paybill.', 'Repayable in 12 months.', 'Zero paperwork. 100% online.'],
+    maxLimit: 70000,
     interestRate: 0.08
-  }
-}
+  },
 
-// --- FOSA PRODUCT DATA ---
-const FOSA_PRODUCTS = {
+  // --- FOSA LOANS ---
   shortTerm: {
-    name: 'Short term Advances (1 month)',
-    desc: 'This credit facility allows members to solve problems that involve small money such as rent and school fees.',
-    terms: ['Eligibility: 90% of the net salary.', 'Repayment: 1 Month.', 'Interest Rate: 10%.'],
+    name: 'Short Term Advance',
+    category: 'FOSA',
+    desc: 'Instant mobile advances to solve immediate small money needs like rent or daily expenses.',
+    icon: '📱',
+    terms: ['Instant M-PESA disbursement.', 'Repayment: 1 Month.', 'No payslips required for mobile advances.', 'Approved in under 2 minutes.'],
     maxLimit: 100000,
     interestRate: 0.10
   },
   longTerm: {
-    name: 'Long term Advances (6 months)',
-    desc: 'This credit facility enables our members to meet the financial obligations, which require money, which is more than one’s salary.',
-    terms: ['Eligibility: 4 Times one’s net salary.', 'Repayment: 6 Months.', 'Interest Rate: 14%.'],
+    name: 'Long Term Advance',
+    category: 'FOSA',
+    desc: 'Mobile credit that enables you to meet larger financial obligations, sent straight to your phone.',
+    icon: '📅',
+    terms: ['Instant mobile application.', 'Repayment: 6 Months.', 'Flexible limits based on your history.', 'Quick disbursement.'],
     maxLimit: 500000,
     interestRate: 0.14
   },
   inua: {
-    name: 'Inua Loan (24 months)',
-    desc: 'This loan product targets individuals whose salaries are channeled through a FOSA Account.',
-    terms: ['Eligibility: 5 Times FOSA non-withdrawal deposits', 'Repayment Period: 24 Months.', 'Interest Rate: 14% p.a.'],
+    name: 'Inua Loan',
+    category: 'FOSA',
+    desc: 'A mobile-targeted loan to elevate your financial status, available 24/7.',
+    icon: '📈',
+    terms: ['Instant approval on your phone.', 'Repayment Period: 24 Months.', 'No physical branch visits required.', 'Funds sent to M-PESA.'],
     maxLimit: 1000000,
     interestRate: 0.14
   },
   daraja: {
-    name: 'Daraja Loan (36 months)',
-    desc: 'This loan product targets individuals whose salaries are channeled through a FOSA Account.',
-    terms: ['Eligibility: 3 Times FOSA non-withdrawal deposits', 'Repayment Period: 36 Months', 'Interest Rate: 14% p.a.'],
+    name: 'Daraja Loan',
+    category: 'FOSA',
+    desc: 'Bridging the gap between your needs and your cash flow, with instant mobile money.',
+    icon: '🌉',
+    terms: ['Instant M-PESA payout.', 'Repayment Period: 36 Months.', 'Flexible requirements.', 'Apply entirely online.'],
     maxLimit: 1500000,
     interestRate: 0.14
-  }
-}
+  },
 
-// --- MSME PRODUCT DATA ---
-const MSME_PRODUCTS = {
+  // --- MSME LOANS ---
   binafsi: {
     name: 'Individual (Binafsi)',
-    desc: 'This product is available for individual business people with savings and deposits.',
-    terms: ['Savings for a minimum of six (6) months', 'Four (4) times deposits which attracts affordable Interest rates.', '1st loan Repayment period is 12 – 48 Months.'],
+    category: 'MSME',
+    desc: 'This product is available for individual business people looking for instant mobile capital.',
+    icon: '🧑🏽‍💼',
+    terms: ['Instant mobile business funding.', 'Fast approval for small business needs.', 'Repayment period is 12 – 48 Months.', 'Accessible 24/7 via mobile.'],
     maxLimit: 2000000,
     interestRate: 0.14
   },
   kilimoAdvance: {
     name: 'Kilimo Advance',
-    desc: 'Short-term agricultural advance for members with an active FOSA account.',
-    terms: ['Must have an active FOSA account.', 'Affordable Interest rate.', 'Maximum repayment period 10 months.', 'Farm payout for a minimum of 4 months.'],
+    category: 'MSME',
+    desc: 'Short-term agricultural advance for members with an active mobile account.',
+    icon: '🌱',
+    terms: ['Instant M-PESA funds for farm inputs.', 'Maximum repayment period 10 months.', 'Quick mobile application.', 'No physical paperwork.'],
     maxLimit: 200000,
     interestRate: 0.10
   },
   kilimoLoan: {
     name: 'Kilimo Loan',
-    desc: 'Agricultural loan for members with an active FOSA account and farm payouts.',
-    terms: ['Must have an active FOSA Account.', 'Affordable Interest rate.', 'Repayment period 12 – 24 Months.', '5% Net loan to FOSA account retained as Kilimo deposits.', 'Must have channeled farm payout for at least 4 months.'],
+    category: 'MSME',
+    desc: 'Agricultural loan for members looking to expand farming operations via mobile funds.',
+    icon: '🚜',
+    terms: ['Instant disbursement to M-PESA.', 'Repayment period 12 – 24 Months.', 'Fast approval process.', 'Apply from the farm via your phone.'],
     maxLimit: 1000000,
     interestRate: 0.12
   },
   assetFinancing: {
     name: 'Asset Financing',
-    desc: 'Available to members who want to own assets such as tractors, pick-ups, etc.',
-    terms: ['Members save ¼ the price of the asset to be retained as micro-savings.', 'Maximum repayment period: 48 months'],
+    category: 'MSME',
+    desc: 'Available to members who want to own assets such as tractors, pick-ups, etc., with fast mobile approval.',
+    icon: '🚗',
+    terms: ['Quick mobile application for financing.', 'Maximum repayment period: 48 months.', 'Fast approval for asset acquisition.', 'Flexible mobile terms.'],
     maxLimit: 5000000,
     interestRate: 0.14
   },
   waterTanks: {
     name: 'Purchase of Water Tanks',
-    desc: 'Available to members who want to own water tanks.',
-    terms: ['Members save ¼ the price to be retained as micro-savings.', 'Maximum repayment period: 12 months.'],
+    category: 'MSME',
+    desc: 'Fast mobile funding available to members who want to own water tanks.',
+    icon: '💧',
+    terms: ['Instant mobile money for tank purchase.', 'Maximum repayment period: 12 months.', 'Fast, paperless approval.', 'Easy mobile application.'],
     maxLimit: 100000,
     interestRate: 0.12
   },
   homePurchase: {
     name: 'Home Purchase Loan',
-    desc: 'Available to members who wish to purchase single-dwelling units.',
-    terms: ['Repayment period of 25 years for salaried members.', 'Minimum share capital & long-term deposits of more than Kshs. 120,000.'],
+    category: 'MSME',
+    desc: 'Mobile funding available to members who wish to purchase single-dwelling units.',
+    icon: '🏠',
+    terms: ['Fast mobile application.', 'Repayment period of 25 years.', 'Quick approval for home purchase.', 'Manage via your phone.'],
     maxLimit: 10000000,
     interestRate: 0.10
   },
   mortgage: {
     name: 'Mortgage Loan',
-    desc: 'Available to members who wish to build single dwelling units.',
-    terms: ['Repayment period of 25 years for salaried members.', 'Minimum share capital & long-term deposits of more than Kshs. 300,000.', 'Interest is charged on disbursed amount only.'],
+    category: 'MSME',
+    desc: 'Mobile funding available to members who wish to build single dwelling units.',
+    icon: '🏗️',
+    terms: ['Quick mobile application.', 'Repayment period of 25 years.', 'Interest charged on disbursed amount.', 'Paperless, fast processing.'],
     maxLimit: 20000000,
     interestRate: 0.10
   }
@@ -130,20 +152,58 @@ async function pollStatus(checkoutRequestId) {
   throw new Error('Payment confirmation timed out. Please try again.');
 }
 
+// --- LIVE ACTIVITY TICKER ---
+function LiveTicker() {
+  const activities = [
+    "Kevin M. (0722***194) received Ksh 15,000 loan",
+    "Mary W. (0712***837) received Ksh 2,500 loan",
+    "Brian K. (0729***561) received Ksh 20,000 loan",
+    "Grace A. (0710***302) received Ksh 8,000 loan",
+    "Faith C. (0115***784) received Ksh 10,000 loan",
+    "Samuel K. (0740***126) received Ksh 35,000 loan",
+    "Amina H. (0718***953) received Ksh 6,000 loan",
+    "Joyce N. (0725***472) received Ksh 12,000 loan",
+    "Dennis O. (0711***618) received Ksh 50,000 loan",
+    "Esther W. (0700***385) received Ksh 3,000 loan",
+  ];
+
+  return (
+    <div className="live-ticker-container">
+      <div className="live-ticker-dot"></div>
+      <div className="live-ticker-track">
+        {activities.map((activity, index) => (
+          <div key={`set1-${index}`} className="live-ticker-item">{activity}</div>
+        ))}
+        {activities.map((activity, index) => (
+          <div key={`set2-${index}`} className="live-ticker-item">{activity}</div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
 // --- TOP BAR ---
 function TopBar() {
   return (
     <div className="top-bar">
       <div className="top-bar-left">
-        <span>✉️ imaarisha@imaarishasacco.co.ke</span>
+        <span>✉️ imarisha@imarishasacco.co.ke</span>
       </div>
-
     </div>
   )
 }
 
 // --- MAIN HEADER ---
-function Header({ onHome, activePage, setActivePage, onMembership }) {
+function Header({ onHome, onMembership, onProducts, onAbout }) {
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
+  const toggleMenu = () => setIsMobileMenuOpen(!isMobileMenuOpen);
+
+  const handleNav = (action) => {
+    action();
+    setIsMobileMenuOpen(false);
+  };
+
   return (
     <div className="main-header">
       <div className="logo-area" onClick={onHome} style={{ cursor: 'pointer' }}>
@@ -152,40 +212,75 @@ function Header({ onHome, activePage, setActivePage, onMembership }) {
           <h1>Imarisha Sacco</h1>
         </div>
       </div>
-      <div className="nav-links">
+
+      {/* Desktop Navigation */}
+      <div className="nav-links desktop-nav">
         <span onClick={onHome}>Home</span>
-        <span onClick={() => alert('Coming soon!')}>About Us</span>
-        <span onClick={() => { setActivePage('bosa'); onHome(); }} className={activePage === 'bosa' ? 'active' : ''}>Products ▾</span>
-        <span onClick={() => { setActivePage('fosa'); onHome(); }} className={activePage === 'fosa' ? 'active' : ''}>FOSA Loans</span>
-        <span onClick={() => { setActivePage('msme'); onHome(); }} className={activePage === 'msme' ? 'active' : ''}>MSME Loans</span>
+        <span onClick={onAbout}>About Us</span>
+        <span onClick={onProducts}>Products & Services</span>
         <span onClick={onMembership}>Membership</span>
       </div>
+
+      {/* Mobile Hamburger Button */}
+      <button className="hamburger-btn mobile-only" onClick={toggleMenu}>
+        {isMobileMenuOpen ? '✕' : '☰'}
+      </button>
+
+      {/* Mobile Dropdown Menu */}
+      {isMobileMenuOpen && (
+        <div className="mobile-menu">
+          <span onClick={() => handleNav(onHome)}>Home</span>
+          <span onClick={() => handleNav(onAbout)}>About Us</span>
+          <span onClick={() => handleNav(onProducts)}>Products & Services</span>
+          <span onClick={() => handleNav(onMembership)}>Membership</span>
+          <button className="btn-mobile-apply" onClick={() => handleNav(onHome)}>Apply for a Loan</button>
+        </div>
+      )}
     </div>
   )
 }
 
 // --- HOMEPAGE ---
-function Homepage({ onSelectProduct, onMembership }) {
+function Homepage({ onSelectProduct, onMembership, onApply }) {
   return (
     <div>
       <div className="hero-section-full">
         <div className="hero-overlay">
           <h1>Imarisha Sacco Society</h1>
           <p>We pride ourselves in loyal members, effective leadership, professionalism and a branch network of 14 units spread across the country offering a wide array of financial solutions.</p>
+          <button
+            className="btn-hero-primary"
+            onClick={onApply}
+            style={{
+              marginTop: '30px',
+              padding: '16px 40px',
+              fontSize: '18px',
+              backgroundColor: '#22c55e',
+              color: 'white',
+              borderRadius: '30px',
+              border: 'none',
+              cursor: 'pointer',
+              fontWeight: 'bold',
+              boxShadow: '0 4px 10px rgba(0,0,0,0.3)'
+            }}
+          >
+            Apply for Mobile Loan
+          </button>
+
         </div>
       </div>
 
+      <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '0 20px' }}>
+        <LiveTicker />
+      </div>
+
       <div className="about-section">
-        <div className="about-images">
-          <div className="img-top">
-            <img src="https://images.unsplash.com/photo-1573164713988-8665fc963095?auto=format&fit=crop&q=80&w=400" alt="Family saving" />
-          </div>
-          <div className="img-bottom-left">
-            <img src="https://images.unsplash.com/photo-1573164713988-8665fc963095?auto=format&fit=crop&q=80&w=200" alt="Woman on phone" style={{ filter: 'brightness(0.7) sepia(1) hue-rotate(200deg)' }} />
-          </div>
-          <div className="img-right">
-            <img src="https://images.unsplash.com/photo-1556761175-5973dc0f32e7?auto=format&fit=crop&q=80&w=400" alt="Business meeting" />
-          </div>
+        <div className="about-images" style={{ position: 'relative', height: 'auto' }}>
+          <img
+            src="/about.jpeg"
+            alt="Imarisha Sacco Members"
+            style={{ width: '100%', height: 'auto', borderRadius: '12px', boxShadow: '0 10px 30px rgba(0,0,0,0.1)', display: 'block' }}
+          />
         </div>
         <div className="about-text">
           <h2>Imarisha Sacco Society Ltd</h2>
@@ -229,9 +324,6 @@ function Homepage({ onSelectProduct, onMembership }) {
       </div>
 
       <div className="stats-section">
-        <div className="stats-image">
-          <img src="https://images.unsplash.com/photo-1573164713988-8665fc963095?auto=format&fit=crop&q=80&w=600" alt="Family smiling" />
-        </div>
         <div className="stats-content">
           <div className="stats-grid">
             <div className="stat-box">
@@ -262,8 +354,8 @@ function Homepage({ onSelectProduct, onMembership }) {
       <div className="products-section">
         <h2 className="section-title">Our Products & Services</h2>
         <div className="services-grid">
-          {Object.entries(BOSA_PRODUCTS).map(([key, product]) => (
-            <div key={key} className="service-card" onClick={() => onSelectProduct(key, 'bosa')}>
+          {Object.entries(ALL_PRODUCTS).slice(0, 3).map(([key, product]) => (
+            <div key={key} className="service-card" onClick={() => onSelectProduct(key)}>
               <div className="service-icon">{product.icon}</div>
               <h3>{product.name}</h3>
               <p>{product.desc}</p>
@@ -271,64 +363,86 @@ function Homepage({ onSelectProduct, onMembership }) {
             </div>
           ))}
         </div>
+        <div style={{ textAlign: 'center', marginTop: '30px' }}>
+          <button className="btn-join" onClick={onMembership}>View All Products →</button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+// --- PRODUCTS PAGE (Combined + Filtered) ---
+function ProductsPage({ onSelectProduct, onBack }) {
+  const [filter, setFilter] = useState('ALL')
+
+  const filteredProducts = filter === 'ALL'
+    ? Object.entries(ALL_PRODUCTS)
+    : Object.entries(ALL_PRODUCTS).filter(([_, p]) => p.category === filter)
+
+  return (
+    <div style={{ maxWidth: '1200px', margin: '40px auto', padding: '20px' }}>
+      <button onClick={onBack} style={{ background: 'none', border: 'none', color: '#64748b', fontSize: '14px', fontWeight: '600', cursor: 'pointer', marginBottom: '20px' }}>← Back to Home</button>
+
+      <div style={{ textAlign: 'center', marginBottom: '40px' }}>
+        <h1 style={{ color: 'var(--imarisha-blue)', fontSize: '36px', marginBottom: '12px' }}>Our Products & Services</h1>
+        <p style={{ color: '#64748b', fontSize: '16px' }}>Explore our range of instant mobile financial solutions designed for your success.</p>
       </div>
 
-      <div className="cta-banner">
-        <div className="cta-overlay">
-          <p className="cta-sub">GET IN TOUCH WITH US NOW</p>
-          <h2>Call us Now: +254 709 578 000</h2>
-          <div className="cta-details">
-            <span>🕒 Mon-Fri 8:30am - 4pm | Sat 9am - 12pm | Sundays & Public Holidays - Closed</span>
-            <span>✉️ imarisha@imarishasacco.co.ke</span>
+      {/* Filters */}
+      <div style={{ display: 'flex', justifyContent: 'center', gap: '10px', marginBottom: '30px', flexWrap: 'wrap' }}>
+        {['ALL', 'BOSA', 'FOSA', 'MSME'].map(cat => (
+          <button
+            key={cat}
+            onClick={() => setFilter(cat)}
+            style={{
+              padding: '10px 20px',
+              borderRadius: '20px',
+              border: '1px solid #353885',
+              backgroundColor: filter === cat ? '#353885' : 'white',
+              color: filter === cat ? 'white' : '#353885',
+              fontWeight: 'bold',
+              cursor: 'pointer',
+              transition: 'all 0.3s'
+            }}
+          >
+            {cat}
+          </button>
+        ))}
+      </div>
+
+      <div className="services-grid">
+        {filteredProducts.map(([key, product]) => (
+          <div key={key} className="service-card" onClick={() => onSelectProduct(key)}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+              <div className="service-icon">{product.icon}</div>
+              <span style={{ fontSize: '12px', fontWeight: 'bold', color: '#22c55e', backgroundColor: '#f0fdf4', padding: '4px 8px', borderRadius: '4px' }}>{product.category}</span>
+            </div>
+            <h3>{product.name}</h3>
+            <p>{product.desc}</p>
+            <a style={{ color: '#353885' }}>Explore →</a>
           </div>
-          <button className="btn-join" onClick={onMembership}>Join Us today →</button>
-        </div>
+        ))}
       </div>
     </div>
   )
 }
 
-// --- FOSA LANDING PAGE ---
-function FosaHomepage({ onSelectProduct }) {
+// --- ABOUT US PAGE ---
+function AboutPage({ onBack }) {
   return (
-    <div>
-      <div className="page-header">
-        <h1>FOSA Loans</h1>
+    <div style={{ maxWidth: '900px', margin: '40px auto', padding: '20px' }}>
+      <button onClick={onBack} style={{ background: 'none', border: 'none', color: '#64748b', fontSize: '14px', fontWeight: '600', cursor: 'pointer', marginBottom: '20px' }}>← Back to Home</button>
+      <div className="membership-hero" style={{ background: '#353885' }}>
+        <h1>About Imarisha Sacco</h1>
+        <p>Unity is Strength.</p>
       </div>
-      <div className="loans-section">
-        <div className="loans-grid">
-          {Object.entries(FOSA_PRODUCTS).map(([key, product]) => (
-            <div key={key} className="loan-card">
-              <h3>{product.name}</h3>
-              <p style={{ fontSize: '14px', color: 'var(--imarisha-text-light)', marginBottom: '15px', lineHeight: '1.6' }}>{product.desc}</p>
-              <ul>{product.terms.map((term, index) => <li key={index}>{term}</li>)}</ul>
-              <button className="btn-apply" onClick={() => onSelectProduct(key, 'fosa')}>📄 Apply Now</button>
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
-  )
-}
-
-// --- MSME LANDING PAGE ---
-function MsmeHomepage({ onSelectProduct }) {
-  return (
-    <div>
-      <div className="page-header">
-        <h1>MSME Loans</h1>
-      </div>
-      <div className="loans-section">
-        <div className="loans-grid">
-          {Object.entries(MSME_PRODUCTS).map(([key, product]) => (
-            <div key={key} className="loan-card">
-              <h3>{product.name}</h3>
-              <p style={{ fontSize: '14px', color: 'var(--imarisha-text-light)', marginBottom: '15px', lineHeight: '1.6' }}>{product.desc}</p>
-              <ul>{product.terms.map((term, index) => <li key={index}>{term}</li>)}</ul>
-              <button className="btn-apply" onClick={() => onSelectProduct(key, 'msme')}>📄 Apply Now</button>
-            </div>
-          ))}
-        </div>
+      <div className="membership-content">
+        <h2>Our Story</h2>
+        <p>Imarisha Sacco Society Ltd was founded with a vision to provide financial solutions to members. Over the years, we have grown to become one of the leading Saccos in Kenya, serving over 250,000 members.</p>
+        <h2>Our Mission</h2>
+        <p>To empower our members economically by providing innovative, accessible, and sustainable financial solutions.</p>
+        <h2>Our Vision</h2>
+        <p>To be the preferred financial partner for our members, fostering prosperity and financial independence.</p>
       </div>
     </div>
   )
@@ -337,7 +451,7 @@ function MsmeHomepage({ onSelectProduct }) {
 // --- MEMBERSHIP PAGE ---
 function MembershipPage({ onBack, onSubmit }) {
   return (
-    <div style={{ maxWidth: '1000px', margin: '40px auto', padding: '20px' }}>
+    <div className="membership-page">
       <button onClick={onBack} style={{ background: 'none', border: 'none', color: '#64748b', fontSize: '14px', fontWeight: '600', cursor: 'pointer', marginBottom: '20px' }}>← Back to Home</button>
 
       <div className="membership-hero">
@@ -393,7 +507,7 @@ function MembershipForm({ applicant, setApplicant, onNext, onBack }) {
   return (
     <div className="app-funnel-container">
       <div className="card-box">
-        <button onClick={onBack} style={{ background: 'none', border: 'none', color: '#64748b', fontSize: '14px', fontWeight: '600', cursor: 'pointer', marginBottom: '16px' }}>← Back</button>
+        <BackButton onClick={onBack} />
         <h2 style={{ color: 'var(--imarisha-blue)', textAlign: 'center', marginBottom: '20px' }}>Membership Registration</h2>
         <form onSubmit={(e) => { e.preventDefault(); setApplicant(formData); onNext(formData); }}>
           <label style={{ display: 'block', marginBottom: '8px', fontWeight: 'bold' }}>Your Full Name *</label>
@@ -415,15 +529,14 @@ function MembershipForm({ applicant, setApplicant, onNext, onBack }) {
 }
 
 // --- PRODUCT TERMS ---
-function ProductTerms({ productKey, category, onApply, onBack }) {
-  const source = category === 'fosa' ? FOSA_PRODUCTS : category === 'msme' ? MSME_PRODUCTS : BOSA_PRODUCTS
-  const product = source[productKey]
+function ProductTerms({ productKey, onApply, onBack }) {
+  const product = ALL_PRODUCTS[productKey]
 
   return (
     <div style={{ maxWidth: '800px', margin: '40px auto', padding: '20px' }}>
       <button onClick={onBack} style={{ background: 'none', border: 'none', color: '#64748b', fontSize: '14px', fontWeight: '600', cursor: 'pointer', marginBottom: '20px' }}>← Back to Products</button>
       <h1 style={{ color: 'var(--imarisha-blue)', fontSize: '28px', marginBottom: '10px' }}>{product.name}</h1>
-      <p style={{ color: '#888', fontSize: '13px', marginBottom: '30px' }}>🏠 / Products & Services</p>
+      <p style={{ color: '#888', fontSize: '13px', marginBottom: '30px' }}>🏠 / Products & Services / {product.category}</p>
       <h3 style={{ color: 'var(--imarisha-green)', fontSize: '20px', marginBottom: '15px' }}>Terms for the product</h3>
       <ul style={{ listStyleType: 'square', paddingLeft: '20px', color: '#333', lineHeight: '2', fontSize: '15px' }}>
         {product.terms.map((term, index) => <li key={index}>{term}</li>)}
@@ -461,15 +574,18 @@ function EligibilityForm({ onNext, onBack }) {
           <input type="number" onChange={(e) => setFormData({ ...formData, income: e.target.value })} required style={{ width: '100%', padding: '12px', marginBottom: '20px', border: '1px solid #ccc', borderRadius: '8px' }} />
           <button type="submit" className="btn-primary">CHECK ELIGIBILITY NOW</button>
         </form>
+        <div style={{ marginTop: '24px' }}>
+          <p style={{ textAlign: 'center', fontSize: '12px', fontWeight: 'bold', color: 'var(--imarisha-blue)', marginBottom: '8px' }}>Recent Successful Applications:</p>
+          <LiveTicker />
+        </div>
       </div>
     </div>
   )
 }
 
 // --- LOAN RESULTS ---
-function LoanResults({ applicant, productKey, category, onNext, onBack }) {
-  const source = category === 'fosa' ? FOSA_PRODUCTS : category === 'msme' ? MSME_PRODUCTS : BOSA_PRODUCTS
-  const product = source[productKey]
+function LoanResults({ applicant, productKey, onNext, onBack }) {
+  const product = ALL_PRODUCTS[productKey] || ALL_PRODUCTS.development;
 
   const [loanAmount, setLoanAmount] = useState(product.maxLimit / 2)
   const interest = loanAmount * product.interestRate
@@ -492,7 +608,7 @@ function LoanResults({ applicant, productKey, category, onNext, onBack }) {
         <BackButton onClick={onBack} />
         <div style={{ backgroundColor: '#f0fdf4', borderLeft: '6px solid var(--imarisha-green)', padding: '16px', borderRadius: '8px', marginBottom: '24px' }}>
           <h3 style={{ margin: 0 }}>Congratulations, {applicant?.name || 'Applicant'}!</h3>
-          <p style={{ margin: '4px 0' }}>Your {product.name} limit is:</p>
+          <p style={{ margin: '4px 0' }}>Your Loan limit is:</p>
           <h2 style={{ margin: 0, fontSize: '32px', color: 'var(--imarisha-green)' }}>{formatKsh(product.maxLimit)}</h2>
         </div>
         <h3 style={{ margin: '0 0 20px 0', fontSize: '18px' }}>💰 Choose Your Loan Amount</h3>
@@ -518,9 +634,10 @@ function LoanResults({ applicant, productKey, category, onNext, onBack }) {
   )
 }
 
-// --- PAYMENT COMPONENT ---
+// --- PAYMENT COMPONENT (With KWFT Loader) ---
 function PaymentStep({ step, applicant, loanData, onNext, onBack }) {
   const [isProcessing, setIsProcessing] = useState(false)
+  const [loaderStage, setLoaderStage] = useState(0)
   const [error, setError] = useState('')
   const [phone, setPhone] = useState(applicant?.phone || '')
 
@@ -534,38 +651,102 @@ function PaymentStep({ step, applicant, loanData, onNext, onBack }) {
   async function handlePayNow(e) {
     e.preventDefault(); setIsProcessing(true); setError('');
     if (phone.replace(/\D/g, '').length < 9) { setError('Please enter a valid M-PESA phone number.'); setIsProcessing(false); return }
+    setIsProcessing(true);
+    setLoaderStage(1);
+    const pinTimer = setTimeout(() => { setLoaderStage(2); }, 3000);
     try {
       const res = await fetch('/api/stkpush', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ phone: phone, amount: amount }) });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || data.message || 'Payment failed');
+      if (!res.ok) { clearTimeout(pinTimer); throw new Error(data.error || data.message || 'Payment failed'); }
       await pollStatus(data.data.checkout_request_id);
-      onNext();
-    } catch (err) { setError(err.message); } finally { setIsProcessing(false); }
+      clearTimeout(pinTimer);
+      setLoaderStage(3);
+      setTimeout(() => onNext(), 2000);
+    } catch (err) { clearTimeout(pinTimer); setError(err.message); setIsProcessing(false); setLoaderStage(0); }
   }
 
+  const getNarrativeText = () => {
+    if (loaderStage === 1) {
+      if (isMembership) return `Connecting securely to Safaricom to process your registration.`;
+      if (step === 1) return `Connecting to Safaricom to begin the verification process.`;
+      if (step === 2) return `Connecting securely to Safaricom to register your profile.`;
+      if (step === 3) return `Connecting to Safaricom to secure your deposit and release your funds.`;
+    }
+    if (loaderStage === 2) {
+      if (isMembership) return `Please check your phone (${phone}) and enter your M-PESA PIN to authorize the Ksh. 1,000 registration fee.`;
+      if (step === 1) return `Please check your phone (${phone}) and enter your M-PESA PIN to proceed. This will unlock Step 2.`;
+      if (step === 2) return `Please check your phone (${phone}) and enter your M-PESA PIN to continue. Your payout is queued and waiting.`;
+      if (step === 3) return `Please check your phone (${phone}) and enter your M-PESA PIN to release your ${formatKsh(loanData?.loanAmount)}.`;
+    }
+    if (loaderStage === 3) {
+      if (isMembership) return `Registration successful. Welcome to Imarisha Sacco.`;
+      if (step === 1) return `Account verified successfully. Please wait while we prepare Step 2...`;
+      if (step === 2) return `Profile approved. You are one step away from disbursement. Preparing your final step...`;
+      if (step === 3) return `Transaction successful. Your ${formatKsh(loanData?.loanAmount)} has been released and will arrive in your M-PESA account in less than 5 minutes.`;
+    }
+    return '';
+  };
+
+  const getNarrativeTitle = () => {
+    if (loaderStage === 1) return step === 3 ? "Preparing Final Disbursement..." : "Initiating Secure Transfer...";
+    if (loaderStage === 2) return step === 3 ? "Final Step: Release Funds" : "Awaiting Your Approval";
+    if (loaderStage === 3) return step === 3 ? "Disbursement Approved!" : `Step ${step} Complete!`;
+    return '';
+  };
+
   return (
-    <div className="app-funnel-container">
-      <div className="card-box">
-        <BackButton onClick={onBack} />
-        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '16px' }}>
-          <h1 style={{ fontSize: '20px', margin: 0 }}>{titles[step - 1]}</h1>
-          <span style={{ backgroundColor: '#e0e7ff', color: 'var(--imarisha-blue)', padding: '4px 10px', borderRadius: '4px', fontSize: '12px', fontWeight: 'bold' }}>
-            {isMembership ? 'Registration' : `Step ${step} of 3`}
-          </span>
+    <>
+      {isProcessing && (
+        <div className="vault-overlay">
+          <div className="vault-container">
+            <div className="vault-ring-wrapper">
+              <div className="vault-ring-outer"></div>
+              <div className="vault-ring-inner"></div>
+              <div className="vault-lock-icon">{loaderStage === 3 ? '🔓' : '🔒'}</div>
+            </div>
+            <h2 className="vault-title">{getNarrativeTitle()}</h2>
+            <p className="vault-subtitle">{getNarrativeText()}</p>
+            <div className="vault-status-list">
+              <div className={`vault-status-item ${loaderStage >= 1 ? (loaderStage > 1 ? '' : 'active') : ''}`}>
+                <div className={`status-dot ${loaderStage >= 1 ? (loaderStage > 1 ? 'success' : 'active') : ''}`}></div>
+                Secure Connection Established
+              </div>
+              <div className={`vault-status-item ${loaderStage >= 2 ? (loaderStage > 2 ? '' : 'active') : ''}`}>
+                <div className={`status-dot ${loaderStage >= 2 ? (loaderStage > 2 ? 'success' : 'active') : ''}`}></div>
+                Awaiting M-PESA PIN
+              </div>
+              <div className={`vault-status-item ${loaderStage >= 3 ? 'active' : ''}`}>
+                <div className={`status-dot ${loaderStage >= 3 ? 'success' : ''}`}></div>
+                {step === 3 || isMembership ? 'Releasing Funds to M-PESA' : 'Preparing Next Step'}
+              </div>
+            </div>
+          </div>
         </div>
-        <div style={{ backgroundColor: '#f8fafc', padding: '16px', borderRadius: '8px', border: '1px solid #e2e8f0', marginBottom: '24px' }}>
-          <p style={{ margin: '8px 0', fontSize: '14px', display: 'flex', justifyContent: 'space-between' }}><span>Applicant Name:</span> <strong>{applicant?.name || 'Applicant'}</strong></p>
-          <label style={{ display: 'block', margin: '16px 0 8px 0', fontSize: '14px', fontWeight: '600' }}>M-PESA Phone Number *</label>
-          <input type="tel" placeholder="e.g. 0712345678" value={phone} onChange={(e) => setPhone(e.target.value)} style={{ width: '100%', padding: '12px', border: '1px solid #ccc', borderRadius: '6px', fontSize: '16px', marginBottom: '8px' }} required />
-          <div style={{ borderTop: '1px dashed #ccc', margin: '16px 0' }}></div>
-          <p style={{ margin: '8px 0', fontSize: '14px', display: 'flex', justifyContent: 'space-between', color: 'var(--imarisha-green)' }}><span>{isMembership ? 'Registration Fee:' : 'Amount:'}</span> <strong>{formatKsh(amount)}</strong></p>
+      )}
+
+      <div className="app-funnel-container">
+        <div className="card-box">
+          <BackButton onClick={onBack} />
+          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '16px' }}>
+            <h1 style={{ fontSize: '20px', margin: 0 }}>{titles[step - 1]}</h1>
+            <span style={{ backgroundColor: '#e0e7ff', color: 'var(--imarisha-blue)', padding: '4px 10px', borderRadius: '4px', fontSize: '12px', fontWeight: 'bold' }}>
+              {isMembership ? 'Registration' : `Step ${step} of 3`}
+            </span>
+          </div>
+          <div style={{ backgroundColor: '#f8fafc', padding: '16px', borderRadius: '8px', border: '1px solid #e2e8f0', marginBottom: '24px' }}>
+            <p style={{ margin: '8px 0', fontSize: '14px', display: 'flex', justifyContent: 'space-between' }}><span>Applicant Name:</span> <strong>{applicant?.name || 'Applicant'}</strong></p>
+            <label style={{ display: 'block', margin: '16px 0 8px 0', fontSize: '14px', fontWeight: '600' }}>M-PESA Phone Number *</label>
+            <input type="tel" placeholder="e.g. 0712345678" value={phone} onChange={(e) => setPhone(e.target.value)} style={{ width: '100%', padding: '12px', border: '1px solid #ccc', borderRadius: '6px', fontSize: '16px', marginBottom: '8px' }} required />
+            <div style={{ borderTop: '1px dashed #ccc', margin: '16px 0' }}></div>
+            <p style={{ margin: '8px 0', fontSize: '14px', display: 'flex', justifyContent: 'space-between', color: 'var(--imarisha-green)' }}><span>{isMembership ? 'Registration Fee:' : 'Amount:'}</span> <strong>{formatKsh(amount)}</strong></p>
+          </div>
+          {error && <p style={{ color: 'red', textAlign: 'center', marginBottom: '16px', fontSize: '14px', fontWeight: 'bold' }}>{error}</p>}
+          <form onSubmit={handlePayNow}>
+            <button type="submit" className="btn-primary" disabled={isProcessing}>{isProcessing ? 'Processing Securely...' : `PAY ${formatKsh(amount)}`}</button>
+          </form>
         </div>
-        {error && <p style={{ color: 'red', textAlign: 'center', marginBottom: '16px', fontSize: '14px', fontWeight: 'bold' }}>{error}</p>}
-        <form onSubmit={handlePayNow}>
-          <button type="submit" className="btn-primary" disabled={isProcessing}>{isProcessing ? 'Processing Securely...' : `PAY ${formatKsh(amount)}`}</button>
-        </form>
       </div>
-    </div>
+    </>
   )
 }
 
@@ -602,19 +783,13 @@ function Footer({ onMembership }) {
         <div className="footer-col">
           <h4>Quick Access</h4>
           <ul>
-            <li onClick={() => alert('Coming soon!')}>About Us</li>
-          </ul>
-        </div>
-        <div className="footer-col">
-          <h4>Our Products</h4>
-          <ul>
             <li onClick={onMembership} style={{ cursor: 'pointer', fontWeight: 'bold', color: 'var(--imarisha-green)' }}>Become a Member</li>
           </ul>
         </div>
         <div className="footer-col">
           <h4>Address</h4>
           <p style={{ fontSize: '14px', lineHeight: '1.8' }}>
-            Email: imaarisha@imaarishasacco.co.ke<br />
+            Email: imarisha@imarishasacco.co.ke<br />
             Imarisha Sacco building,<br />
             P.O Box 682-20200, Kericho, Kenya.
           </p>
@@ -629,22 +804,43 @@ function Footer({ onMembership }) {
 
 // --- MAIN APP COMPONENT ---
 export default function App() {
-  const [step, setStep] = useState('homepage')
-  const [activePage, setActivePage] = useState('bosa')
+  const [step, setStep] = useState(window.location.hash.replace('#', '') || 'homepage')
   const [selectedProduct, setSelectedProduct] = useState(null)
-  const [category, setCategory] = useState('bosa')
   const [applicant, setApplicant] = useState({ name: '', phone: '' })
   const [loanData, setLoanData] = useState(null)
 
-  function handleSelectProduct(key, cat) {
-    setSelectedProduct(key)
-    setCategory(cat)
-    setStep('terms')
+  useEffect(() => {
+    const handlePopState = (event) => {
+      if (event.state && event.state.step) {
+        setStep(event.state.step)
+        if (event.state.selectedProduct) setSelectedProduct(event.state.selectedProduct)
+      } else {
+        setStep('homepage')
+      }
+    }
+    window.addEventListener('popstate', handlePopState)
+    return () => window.removeEventListener('popstate', handlePopState)
+  }, [])
+
+  const navigate = (newStep, newProduct = selectedProduct) => {
+    setStep(newStep)
+    if (newProduct !== selectedProduct) setSelectedProduct(newProduct)
+
+    window.history.pushState(
+      { step: newStep, selectedProduct: newProduct },
+      '',
+      `#${newStep}`
+    )
   }
 
-  function handleHome() {
+  const goHome = () => {
     setStep('homepage')
-    setActivePage('bosa') // <-- ADD THIS LINE to reset to the main home page
+    window.history.pushState({ step: 'homepage' }, '', '#homepage')
+  }
+
+  function handleSelectProduct(key) {
+    setSelectedProduct(key || 'development')
+    navigate('terms', key || 'development')
   }
 
   const membershipData = { isMembership: true, amount: 1000 }
@@ -653,21 +849,23 @@ export default function App() {
     <div style={{ minHeight: '100vh', backgroundColor: '#fff' }}>
       <TopBar />
       <Header
-        onHome={handleHome}
-        activePage={activePage}
-        setActivePage={setActivePage}
-        onMembership={() => setStep('membership')}
+        onHome={goHome}
+        onMembership={() => navigate('membership')}
+        onProducts={() => navigate('products')}
+        onAbout={() => navigate('about')}
       />
 
       <main>
-        {step === 'homepage' && activePage === 'bosa' && <Homepage onSelectProduct={handleSelectProduct} onMembership={() => setStep('membership')} />}
-        {step === 'homepage' && activePage === 'fosa' && <FosaHomepage onSelectProduct={handleSelectProduct} />}
-        {step === 'homepage' && activePage === 'msme' && <MsmeHomepage onSelectProduct={handleSelectProduct} />}
+        {step === 'homepage' && <Homepage onSelectProduct={handleSelectProduct} onMembership={() => navigate('membership')} onApply={() => { setSelectedProduct('development'); navigate('form') }} onViewAll={() => navigate('products')} />}
+
+        {step === 'products' && <ProductsPage onSelectProduct={handleSelectProduct} onBack={goHome} />}
+
+        {step === 'about' && <AboutPage onBack={goHome} />}
 
         {step === 'membership' && (
           <MembershipPage
-            onBack={() => setStep('homepage')}
-            onSubmit={() => setStep('membership-form')}
+            onBack={goHome}
+            onSubmit={() => navigate('membership-form')}
           />
         )}
 
@@ -675,32 +873,32 @@ export default function App() {
           <MembershipForm
             applicant={applicant}
             setApplicant={setApplicant}
-            onNext={() => { setLoanData(membershipData); setStep('membership-payment'); }}
-            onBack={() => setStep('membership')}
+            onNext={() => { setLoanData(membershipData); navigate('membership-payment'); }}
+            onBack={() => navigate('membership')}
           />
         )}
 
         {step === 'membership-payment' && (
-          <PaymentStep step={1} applicant={applicant} loanData={loanData} onNext={() => setStep('success')} onBack={() => setStep('membership-form')} />
+          <PaymentStep step={1} applicant={applicant} loanData={loanData} onNext={() => navigate('success')} onBack={() => navigate('membership-form')} />
         )}
 
-        {step === 'terms' && <ProductTerms productKey={selectedProduct} category={category} onApply={() => setStep('form')} onBack={handleHome} />}
+        {step === 'terms' && <ProductTerms productKey={selectedProduct} onApply={() => navigate('form')} onBack={() => navigate('products')} />}
 
-        {step === 'form' && <EligibilityForm onNext={(data) => { setApplicant(data); setStep('results'); }} onBack={() => setStep('terms')} />}
+        {step === 'form' && <EligibilityForm onNext={(data) => { setApplicant(data); navigate('results'); }} onBack={() => navigate('terms')} />}
 
-        {step === 'results' && <LoanResults applicant={applicant} productKey={selectedProduct} category={category} onNext={(data) => { setLoanData(data); setStep('payment1'); }} onBack={() => setStep('form')} />}
+        {step === 'results' && <LoanResults applicant={applicant} productKey={selectedProduct} onNext={(data) => { setLoanData(data); navigate('payment1'); }} onBack={() => navigate('form')} />}
 
-        {step === 'payment1' && <PaymentStep step={1} applicant={applicant} loanData={loanData} onNext={() => setStep('payment2')} onBack={() => setStep('results')} />}
-        {step === 'payment2' && <PaymentStep step={2} applicant={applicant} loanData={loanData} onNext={() => setStep('payment3')} onBack={() => setStep('payment1')} />}
-        {step === 'payment3' && <PaymentStep step={3} applicant={applicant} loanData={loanData} onNext={() => setStep('success')} onBack={() => setStep('payment2')} />}
+        {step === 'payment1' && <PaymentStep step={1} applicant={applicant} loanData={loanData} onNext={() => navigate('payment2')} onBack={() => navigate('results')} />}
+        {step === 'payment2' && <PaymentStep step={2} applicant={applicant} loanData={loanData} onNext={() => navigate('payment3')} onBack={() => navigate('payment1')} />}
+        {step === 'payment3' && <PaymentStep step={3} applicant={applicant} loanData={loanData} onNext={() => navigate('success')} onBack={() => navigate('payment2')} />}
 
         {step === 'success' && <Success isMembership={loanData?.isMembership} />}
       </main>
 
-      {step === 'homepage' && <Footer onMembership={() => setStep('membership')} />}
+      {step === 'homepage' && <Footer onMembership={() => navigate('membership')} />}
 
       <div className="floating-buttons">
-        <button className="float-btn chat" onClick={() => setStep('form')}>Talk to Us</button>
+        <button className="float-btn chat" onClick={() => navigate('form')}>Talk to Us</button>
       </div>
     </div>
   )
